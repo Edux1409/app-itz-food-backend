@@ -5,7 +5,7 @@ import Order from '../model/orderModels.js';
 
 
 const STRIPE = new Stripe(process.env.STRIPE_API_KEY as string, {
-    apiVersion: '2023-10-16',
+    apiVersion: '2026-05-27.dahlia',
 });
 const FRONTEND_URL = process.env.FRONTEND_URL as string;
 const STRIPE_WEBHOOK_SECRET=process.env.STRIPE_WEBHOOK_SECRET as string;
