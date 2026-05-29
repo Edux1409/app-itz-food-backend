@@ -2,9 +2,11 @@ import { Request, Response} from "express";
 import Stripe from 'stripe';
 import Restaurante, {MenuItemType} from '../model/restaurantModel.js';
 import Order from '../model/orderModels.js';
-import { console } from "inspector";
 
-const STRIPE = new Stripe(process.env.STRIPE_API_KEY as string);
+
+const STRIPE = new Stripe(process.env.STRIPE_API_KEY as string, {
+    apiVersion: '2023-10-16',
+});
 const FRONTEND_URL = process.env.FRONTEND_URL as string;
 const STRIPE_WEBHOOK_SECRET=process.env.STRIPE_WEBHOOK_SECRET as string;
 
@@ -41,7 +43,7 @@ const lineItems = checkOutSessionRequest.cartItems.map((cartItem)=>{
             product_data:{
                 name:cartItem.name,
             }
-           
+
         },
         quantity:parseInt(cartItem.quantity)
     };
@@ -98,7 +100,7 @@ export const createCheckOutSession = async (req:Request, res:Response):Promise<a
             checkOutSessionRequest,
              restaurante.menuItems
         );
-    
+
 
         //Creamos una sesión de Stripe
         const session = await createStripeSession(
@@ -153,7 +155,7 @@ export const createCheckOutSession = async (req:Request, res:Response):Promise<a
         }
         }
 
-        //Funcion para obteenr las ordeness de un restuante 
+        //Funcion para obteenr las ordeness de un restuante
         export const getRestaurantOrders = async (req:Request, res:Response):Promise<any>=>{
             try{
                 const restaurant=await Restaurante.findOne({user:req.userId})
@@ -172,7 +174,7 @@ export const createCheckOutSession = async (req:Request, res:Response):Promise<a
                 res.status(500).json({message: 'Error al obtener para un restaurante'})
             }
 
-        
+
         }
 export const updateOrderStatus = async (req: Request, res: Response): Promise<any> => {
     try {
@@ -180,9 +182,9 @@ export const updateOrderStatus = async (req: Request, res: Response): Promise<an
         const { status } = req.body;
 
         const order = await Order.findById(orderId);
-        if (!order) 
+        if (!order)
             return res.status(404).json({ message: 'Orden no encontrada' });
-        
+
         const restaurant = await Restaurante.findById(order.restaurant._id);
         if (restaurant?.user?._id.toString() !== req.userId) {
             return res.status(401).json({ message: 'El restaurante no corresponde al especificado en la orden' });
