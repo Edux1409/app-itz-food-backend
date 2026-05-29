@@ -185,8 +185,11 @@ export const updateOrderStatus = async (req: Request, res: Response): Promise<an
         if (!order)
             return res.status(404).json({ message: 'Orden no encontrada' });
 
-        const restaurant = await Restaurante.findById(order.restaurant._id);
-        if (restaurant?.user?._id.toString() !== req.userId) {
+        // CORRECCIÓN 1: order.restaurant ya es el ID, le quitamos el ._id
+        const restaurant = await Restaurante.findById(order.restaurant);
+
+        // CORRECCIÓN 2: restaurant.user ya es el ID, le quitamos el ._id
+        if (restaurant?.user?.toString() !== req.userId) {
             return res.status(401).json({ message: 'El restaurante no corresponde al especificado en la orden' });
         }
 
