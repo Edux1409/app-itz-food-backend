@@ -156,26 +156,26 @@ export const createCheckOutSession = async (req:Request, res:Response):Promise<a
         }
 
         //Funcion para obteenr las ordeness de un restuante
-        export const getRestaurantOrders = async (req:Request, res:Response):Promise<any>=>{
-            try{
-                const restaurant=await Restaurante.findOne({user:req.userId})
-                if(!restaurant){
-                    return res.status(400).json({message: 'Restaurante no encontrado'})
 
-                }
-                const orders = await Order.find({restaurant:restaurant._id})
-                .populate('restaurant')
-                .populate("user");
-
-                res.json(orders);
-
-            }catch(error){
-                console.log(error);
-                res.status(500).json({message: 'Error al obtener para un restaurante'})
-            }
-
-
+        export const getRestaurantOrders = async (req: Request, res: Response): Promise<any> => {
+    try {
+        const restaurant = await Restaurante.findOne({ user: req.userId });
+        if (!restaurant) {
+            return res.status(400).json({ message: 'Restaurante no encontrado' });
         }
+
+        // CORRECCIÓN: Quitamos el .populate("user") que causaba el error 500
+        const orders = await Order.find({ restaurant: restaurant._id })
+            .populate('restaurant');
+
+        res.json(orders);
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: 'Error al obtener para un restaurante' });
+    }
+}
+
 export const updateOrderStatus = async (req: Request, res: Response): Promise<any> => {
     try {
         const { orderId } = req.params;
