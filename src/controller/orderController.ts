@@ -64,7 +64,7 @@ const createStripeSession=async(
                 display_name:"Delivery",
                 type:"fixed_amount",
                 fixed_amount:{
-                    amount: deliveryPrice,
+                    amount: deliveryPrice * 100,
                 currency:"mxn"
             }
         }
@@ -164,7 +164,7 @@ export const createCheckOutSession = async (req:Request, res:Response):Promise<a
             return res.status(400).json({ message: 'Restaurante no encontrado' });
         }
 
-        // CORRECCIÓN: Quitamos el .populate("user") que causaba el error 500
+
         const orders = await Order.find({ restaurant: restaurant._id })
             .populate('restaurant');
 
